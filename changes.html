@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clash Battle - Changelog Interactivo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg-dark: #0a0e1a;
+    --bg-card: #111827;
+    --bg-card-hover: #1a2340;
+    --accent-blue: #3b82f6;
+    --accent-purple: #8b5cf6;
+    --accent-gold: #f59e0b;
+    --accent-green: #10b981;
+    --accent-red: #ef4444;
+    --accent-cyan: #06b6d4;
+    --text-main: #e2e8f0;
+    --text-dim: #94a3b8;
+    --border-color: #1e293b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg-dark);
+    color: var(--text-main);
+    font-family: 'Rajdhani', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ===== PARTÍCULAS DE FONDO ===== */
+  #particles {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ===== HEADER ===== */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    background: radial-gradient(ellipse at 50% 0%, #1a1a3e 0%, var(--bg-dark) 70%);
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    z-index: -1;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(59,130,246,0.15);
+    border: 1px solid rgba(59,130,246,0.3);
+    border-radius: 50px; padding: 8px 20px;
+    font-size: 0.85rem; color: var(--accent-blue);
+    text-transform: uppercase; letter-spacing: 3px;
+    margin-bottom: 24px;
+    animation: fadeInDown 0.8s ease;
+  }
+
+  .hero-badge .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent-green);
+    animation: pulse-dot 2s infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.3); }
+  }
+
+  .hero h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, #60a5fa, #a78bfa, #f472b6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+    animation: fadeInUp 0.8s ease 0.2s both;
+  }
+
+  .hero .subtitle {
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    color: var(--text-dim);
+    max-width: 600px;
+    animation: fadeInUp 0.8s ease 0.4s both;
+  }
+
+  .hero-stats {
+    display: flex; gap: 40px; margin-top: 48px;
+    animation: fadeInUp 0.8s ease 0.6s both;
+  }
+
+  .hero-stat {
+    text-align: center;
+  }
+
+  .hero-stat .number {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2.5rem; font-weight: 700;
+    color: var(--accent-gold);
+  }
+
+  .hero-stat .label {
+    font-size: 0.8rem; color: var(--text-dim);
+    text-transform: uppercase; letter-spacing: 2px;
+  }
+
+  .scroll-indicator {
+    position: absolute; bottom: 30px;
+    animation: bounce 2s infinite;
+    cursor: pointer;
+  }
+
+  .scroll-indicator svg {
+    width: 30px; height: 30px;
+    stroke: var(--text-dim);
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(10px); }
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== NAVEGACIÓN ===== */
+  .nav-bar {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10, 14, 26, 0.9);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border-color);
+    padding: 0 20px;
+    display: flex; align-items: center;
+    gap: 4px; overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav-bar::-webkit-scrollbar { display: none; }
+
+  .nav-item {
+    padding: 14px 18px;
+    font-size: 0.8rem; font-weight: 600;
+    color: var(--text-dim);
+    text-transform: uppercase; letter-spacing: 1px;
+    cursor: pointer; white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all 0.3s;
+  }
+
+  .nav-item:hover, .nav-item.active {
+    color: var(--accent-blue);
+    border-bottom-color: var(--accent-blue);
+  }
+
+  /* ===== CONTENIDO ===== */
+  .content {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 20px 100px;
+    position: relative; z-index: 1;
+  }
+
+  /* ===== SECCIÓN ===== */
+  .section {
+    margin-bottom: 60px;
+    opacity: 0; transform: translateY(40px);
+    transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .section.visible {
+    opacity: 1; transform: translateY(0);
+  }
+
+  .section-header {
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .section-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.3rem; font-weight: 700;
+  }
+
+  .section-tag {
+    font-size: 0.65rem; padding: 3px 10px;
+    border-radius: 50px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+
+  .tag-new { background: rgba(16,185,129,0.15); color: var(--accent-green); border: 1px solid rgba(16,185,129,0.3); }
+  .tag-improved { background: rgba(59,130,246,0.15); color: var(--accent-blue); border: 1px solid rgba(59,130,246,0.3); }
+  .tag-fixed { background: rgba(245,158,11,0.15); color: var(--accent-gold); border: 1px solid rgba(245,158,11,0.3); }
+  .tag-removed { background: rgba(239,68,68,0.15); color: var(--accent-red); border: 1px solid rgba(239,68,68,0.3); }
+
+  /* ===== TARJETA COMPARACIÓN ===== */
+  .compare-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+
+  .compare-card:hover {
+    border-color: rgba(59,130,246,0.3);
+    box-shadow: 0 8px 32px rgba(59,130,246,0.08);
+    transform: translateY(-2px);
+  }
+
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  @media (max-width: 768px) {
+    .compare-grid { grid-template-columns: 1fr; }
+  }
+
+  .compare-side {
+    padding: 24px;
+  }
+
+  .compare-side.old {
+    background: rgba(239,68,68,0.03);
+    border-right: 1px solid var(--border-color);
+  }
+
+  .compare-side.new {
+    background: rgba(16,185,129,0.03);
+  }
+
+  @media (max-width: 768px) {
+    .compare-side.old { border-right: none; border-bottom: 1px solid var(--border-color); }
+  }
+
+  .compare-label {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.7rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 2px;
+    margin-bottom: 16px; padding: 4px 12px;
+    border-radius: 6px;
+  }
+
+  .compare-label.old-label { background: rgba(239,68,68,0.15); color: var(--accent-red); }
+  .compare-label.new-label { background: rgba(16,185,129,0.15); color: var(--accent-green); }
+
+  .compare-side ul {
+    list-style: none; padding: 0;
+  }
+
+  .compare-side li {
+    padding: 6px 0;
+    font-size: 0.9rem;
+    color: var(--text-dim);
+    display: flex; align-items: flex-start; gap: 8px;
+    line-height: 1.5;
+  }
+
+  .compare-side li .icon { flex-shrink: 0; margin-top: 2px; }
+
+  .old li .icon { color: var(--accent-red); }
+  .new li .icon { color: var(--accent-green); }
+
+  /* ===== CODE BLOCK ===== */
+  .code-block {
+    background: #0d1117;
+    border: 1px solid #21262d;
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 12px;
+    overflow-x: auto;
+    font-family: 'Courier New', monospace;
+    font-size: 0.78rem;
+    line-height: 1.6;
+    color: #c9d1d9;
+  }
+
+  .code-block .keyword { color: #ff7b72; }
+  .code-block .func { color: #d2a8ff; }
+  .code-block .string { color: #a5d6ff; }
+  .code-block .number { color: #79c0ff; }
+  .code-block .comment { color: #8b949e; font-style: italic; }
+  .code-block .added { background: rgba(16,185,129,0.1); display: block; border-left: 3px solid var(--accent-green); padding-left: 8px; margin: 2px -16px; padding-right: 16px; }
+  .code-block .removed { background: rgba(239,68,68,0.1); display: block; border-left: 3px solid var(--accent-red); padding-left: 8px; margin: 2px -16px; padding-right: 16px; text-decoration: line-through; opacity: 0.6; }
+
+  /* ===== DESCRIPCIÓN ===== */
+  .description {
+    padding: 20px 24px;
+    border-top: 1px solid var(--border-color);
+    font-size: 0.95rem;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+
+  .description strong { color: var(--text-main); }
+
+  /* ===== IMPACT METER ===== */
+  .impact-bar {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 24px;
+    border-top: 1px solid var(--border-color);
+    font-size: 0.75rem; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--text-dim);
+  }
+
+  .impact-track {
+    flex: 1; height: 6px;
+    background: #1e293b; border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .impact-fill {
+    height: 100%; border-radius: 3px;
+    transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+    width: 0;
+  }
+
+  .impact-high { background: linear-gradient(90deg, var(--accent-red), var(--accent-gold)); }
+  .impact-med { background: linear-gradient(90deg, var(--accent-gold), var(--accent-green)); }
+  .impact-low { background: linear-gradient(90deg, var(--accent-green), var(--accent-cyan)); }
+
+  /* ===== TIMELINE ===== */
+  .timeline {
+    position: relative;
+    padding-left: 40px;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute; left: 15px; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, var(--accent-blue), var(--accent-purple), var(--accent-gold));
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+    padding: 16px 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    transition: all 0.3s;
+  }
+
+  .timeline-item:hover {
+    border-color: rgba(139,92,246,0.3);
+    background: var(--bg-card-hover);
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute; left: -33px; top: 20px;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--accent-purple);
+    border: 3px solid var(--bg-dark);
+  }
+
+  .timeline-item h4 {
+    font-size: 0.95rem; margin-bottom: 4px;
+    color: var(--text-main);
+  }
+
+  .timeline-item p {
+    font-size: 0.82rem; color: var(--text-dim);
+  }
+
+  /* ===== FOOTER ===== */
+  .footer {
+    text-align: center;
+    padding: 60px 20px;
+    border-top: 1px solid var(--border-color);
+    color: var(--text-dim);
+    font-size: 0.85rem;
+  }
+
+  .footer .logo {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.2rem; font-weight: 700;
+    background: linear-gradient(135deg, #60a5fa, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  /* ===== TOOLTIP ===== */
+  .info-tip {
+    position: relative; display: inline-flex;
+    cursor: help; margin-left: 6px;
+  }
+
+  .info-tip .tip-icon {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: rgba(59,130,246,0.2);
+    color: var(--accent-blue);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.6rem; font-weight: 700;
+  }
+
+  .info-tip .tip-text {
+    position: absolute; bottom: 130%; left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b; color: var(--text-main);
+    padding: 10px 14px; border-radius: 8px;
+    font-size: 0.78rem; width: 220px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+    z-index: 10; line-height: 1.5;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+
+  .info-tip:hover .tip-text { opacity: 1; }
+
+  /* ===== COUNTER ANIMATION ===== */
+  .counter { display: inline-block; }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<!-- ==================== HERO ==================== -->
+<section class="hero" id="top">
+  <div class="hero-badge"><span class="dot"></span> Actualización Completa</div>
+  <h1>CLASH BATTLE</h1>
+  <p class="subtitle">Changelog interactivo · Comparativa completa entre la versión antigua y la nueva</p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="number counter" data-target="14">0</div>
+      <div class="label">Cambios</div>
+    </div>
+    <div class="hero-stat">
+      <div class="number counter" data-target="5">0</div>
+      <div class="label">Cartas Rediseñadas</div>
+    </div>
+    <div class="hero-stat">
+      <div class="number counter" data-target="5">0</div>
+      <div class="label">Unidades Mejoradas</div>
+    </div>
+    <div class="hero-stat">
+      <div class="number counter" data-target="3">0</div>
+      <div class="label">Sistemas Nuevos</div>
+    </div>
+  </div>
+  <div class="scroll-indicator" onclick="document.getElementById('nav').scrollIntoView({behavior:'smooth'})">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M7 13l5 5 5-5M7 6l5 5 5-5"/></svg>
+  </div>
+</section>
+
+<!-- ==================== NAV ==================== -->
+<nav class="nav-bar" id="nav">
+  <div class="nav-item active" data-target="sec-timer">⏱ Timer</div>
+  <div class="nav-item" data-target="sec-ui">🖥 UI</div>
+  <div class="nav-item" data-target="sec-ia">🧠 IA</div>
+  <div class="nav-item" data-target="sec-explosion">💥 Explosión</div>
+  <div class="nav-item" data-target="sec-units">⚔ Unidades</div>
+  <div class="nav-item" data-target="sec-cards">🃏 Cartas</div>
+  <div class="nav-item" data-target="sec-towers">🏰 Torres</div>
+  <div class="nav-item" data-target="sec-river">🌊 Río</div>
+  <div class="nav-item" data-target="sec-tooltip">📋 Tooltip</div>
+  <div class="nav-item" data-target="sec-hover">🖱 Hover</div>
+  <div class="nav-item" data-target="sec-end">🏆 Pantalla Final</div>
+  <div class="nav-item" data-target="sec-shine">✨ Brillo</div>
+  <div class="nav-item" data-target="sec-click">👆 Click</div>
+  <div class="nav-item" data-target="sec-resumen">📊 Resumen</div>
+</nav>
+
+<!-- ==================== CONTENIDO ==================== -->
+<div class="content">
+
+  <!-- ===== 1. TIMER ===== -->
+  <section class="section" id="sec-timer">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(59,130,246,0.15)">⏱</div>
+      <div>
+        <div class="section-title">Temporizador de Partida</div>
+        <span class="section-tag tag-improved">Mejorado</span>
+      </div>
+    </div>
+    <div class="compare-card">
+      <div class="compare-grid">
+        <div class="compare-side old">
+          <div class="compare-label old-label">✕ Antes</div>
+          <ul>
+            <li><span class="icon">✕</span> Texto simple "2:30" sin fondo</li>
+            <li><span class="icon">✕</span> Posición Y=32, escala 0.65</li>
+            <li><span class="icon">✕</span> Sin animación alguna</li>
+            <li><span class="icon">✕</span> Color siempre blanco</li>
+            <li><span class="icon">✕</span> Sin feedback visual por segundo</li>
+          </ul>
+          <div class="code-block">
+<span class="func">createMatchTimer</span>() {
+  matchTimerText = <span class="func">add</span>([
+    <span class="func">text</span>(<span class="string">"2:30"</span>),
+    <span class="func">pos</span>(CENTER_X, <span class="number">32</span>),
+    <span class="func">scale</span>(<span class="number">.65</span>),
+    <span class="func">z</span>(<span class="number">8000</span>)
+  ]);
+}
+          </div>
+        </div>
+        <div class="compare-side new">
+          <div class="compare-label new-label">✓ Ahora</div>
+          <ul>
+            <li><span class="icon">✓</span> Fondo oscuro con borde luminoso</li>
+            <li><span class="icon">✓</span> Posición Y=30, escala 0.70</li>
+            <li><span class="icon">✓</span> <strong>Pulso de escala cada segundo</strong> (1.0→1.18→1.0)</li>
+            <li><span class="icon">✓</span> <strong>Rojo</strong> en últimos 10s</li>
+            <li><span class="icon">✓</span> <strong>Dorado</strong> en fase de doble elixir</li>
+          </ul>
+          <div class="code-block">
+<span class="added">matchTimerBg = <span class="func">add</span>([<span class="func">rect</span>(<span class="number">120</span>,<span class="number">36</span>), <span class="func">color</span>(<span class="number">10,15,25</span>), <span class="func">outline</span>(...)]);</span>
+matchTimerText = <span class="func">add</span>([
+  <span class="func">text</span>(<span class="string">"2:30"</span>),
+  <span class="func">pos</span>(CENTER_X, <span class="number">30</span>),
+  <span class="func">scale</span>(<span class="number">.70</span>),
+<span class="added">  { pulseTimer: <span class="number">0</span>, lastSecond: <span class="number">-1</span> }</span>
+]);
+<span class="comment">// Pulso: escala rebota + brillo cada segundo</span>
+<span class="added"><span class="keyword">const</span> s = <span class="number">.70</span> + bounce * <span class="number">.12</span>;</span>
+          </div>
+        </div>
+      </div>
+      <div class="description">
+        El temporizador ahora <strong>cobra vida</strong>: cada cambio de segundo dispara una animación de pulso con rebote suave. En los <strong>últimos 10 segundos</strong> el texto y fondo se vuelven rojos para crear urgencia, y durante el <strong>doble elixir</strong> se tiñen de dorado.
+      </div>
+      <div class="impact-bar">
+        <span>Impacto Visual</span>
+        <div class="impact-track"><div class="impact-fill impact-med" data-width="75%"></div></div>
+        <span>Alto</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 2. UI ===== -->
+  <section class="section" id="sec-ui">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(239,68,68,0.15)">🖥</div>
+      <div>
+        <div class="section-title">Texto "EJÉRCITO ENEMIGO"</div>
+        <span class="section-tag tag-removed">Eliminado</span>
+      </div>
+    </div>
+    <div class="compare-card">
+      <div class="compare-grid">
+        <div class="compare-side old">
+          <div class="compare-label old-label">✕ Antes</div>
+          <ul>
+            <li><span class="icon">✕</span> Texto "EJÉRCITO ENEMIGO" visible en Y=25</li>
+            <li><span class="icon">✕</span> Se superponía con el temporizador</li>
+            <li><span class="icon">✕</span> Sin función informativa real</li>
+          </ul>
+        </div>
+        <div class="compare-side new">
+          <div class="compare-label new-label">✓ Ahora</div>
+          <ul>
+            <li><span class="icon">✓</span> Texto eliminado completamente</li>
+            <li><span class="icon">✓</span> Timer con fondo propio, sin solapamientos</li>
+            <li><span class="icon">✓</span> UI superior limpia y despejada</li>
+          </ul>
+        </div>
+      </div>
+      <div class="description">
+        Se eliminó el texto estático "EJÉRCITO ENEMIGO" que <strong>se superponía con el temporizador</strong>. La función <code>createUI()</code> queda vacía, dejando la zona superior limpia.
+      </div>
+      <div class="impact-bar">
+        <span>Impacto Visual</span>
+        <div class="impact-track"><div class="impact-fill impact-low" data-width="40%"></div></div>
+        <span>Medio</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 3. IA ===== -->
+  <section class="section" id="sec-ia">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(139,92,246,0.15)">🧠</div>
+      <div>
+        <div class="section-title">IA de Unidades</div>
+        <span class="section-tag tag-improved">Mejorado</span>
+        <span class="info-tip">
+          <span class="tip-icon">?</span>
+          <span class="tip-text">Las unidades cuerpo a cuerpo ya no abandonan una torre para perseguir enemigos que pasan cerca. El Mago es la excepción por su daño en área.</span>
+        </span>
+      </div>
+    </div>
+    <div class="compare-card">
+      <div class="compare-grid">
+        <div class="compare-side old">
+          <div class="compare-label old-label">✕ Antes</div>
+          <ul>
+            <li><span class="icon">✕</span> <strong>Siempre</strong> busca enemigo visible cada frame</li>
+            <li><span class="icon">✕</span> Unidad atacando torre → pasa enemigo → <strong>abandona torre</strong></li>
+            <li><span class="icon">✕</span> Comportamiento errático e impredecible</li>
+            <li><span class="icon">✕</span> Sin distinción entre tipos de unidad</li>
+          </ul>
+          <div class="code-block">
+<span class="comment">// BUSCAR SIEMPRE sin condición</span>
+<span class="removed"><span class="keyword">const</span> visibleEnemy = <span class="func">findClosestVisibleEnemy</span>(unit);</span>
+<span class="keyword">if</span> (visibleEnemy) {
+  unit.currentTarget = visibleEnemy;
+  unit.currentTower = <span class="keyword">null</span>;
+}
+          </div>
+        </div>
+        <div class="compare-side new">
+          <div class="compare-label new-label">✓ Ahora</div>
+          <ul>
+            <li><span class="icon">✓</span> <strong>Filtro condicional</strong> antes de buscar enemigos</li>
+            <li><span class="icon">✓</span> Unidad atacando torre en rango → <strong>NO cambia</strong></li>
+            <li><span class="icon">✓</span> <strong>Mago siempre reevalúa</strong> (splash lo justifica)</li>
+            <li><span class="icon">✓</span> Caminando hacia torre → sí puede detectar enemigos</li>
+          </ul>
+          <div class="code-block">
+<span class="added"><span class="keyword">const</span> isMage = unit.cardId === <span class="string">"mage"</span>;</span>
+<span class="added"><span class="keyword">const</span> isAttackingTower = unit.currentTower &&</span>
+<span class="added">  <span class="func">isAlive</span>(unit.currentTower) &&</span>
+<span class="added">  unit.currentTarget === <span class="keyword">null</span>;</span>
+<span class="added"><span class="keyword">const</span> towerInRange = isAttackingTower &&</span>
+<span class="added">  unit.logicalPos.<span class="func">dist</span>(...) <= unit.range;</span>
+
+<span class="added"><span class="keyword">if</span> (isMage || !isAttackingTower || !towerInRange) {</span>
+<span class="added">  visibleEnemy = <span class="func">findClosestVisibleEnemy</span>(unit);</span>
+<span class="added">}</span>
+          </div>
+        </div>
+      </div>
+      <div class="description">
+        Cambio fundamental en el comportamiento de combate. Las 3 condiciones del filtro: <strong>① Es mago</strong> (siempre busca), <strong>② No ataca torre</strong> (libre para buscar), <strong>③ Torre fuera de rango</strong> (aún caminando). Solo cuando ninguna se cumple se bloquea la búsqueda.
+      </div>
+      <div class="impact-bar">
+        <span>Impacto Gameplay</span>
+        <div class="impact-track"><div class="impact-fill impact-high" data-width="95%"></div></div>
+        <span>Crítico</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 4. EXPLOSIÓN ===== -->
+  <section class="section" id="sec-explosion">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15)">💥</div>
+      <div>
+        <div class="section-title">Explosión del Mago (Splash)</div>
+        <span class="section-tag tag-improved">Mejorado</span>
+      </div>
+    </div>
+    <div class="compare-card">
+      <div class="compare-grid">
+        <div class="compare-side old">
+          <div class="compare-label old-label">✕ Antes</div>
+          <ul>
+            <li><span class="icon">✕</span> 1 círculo opaco (opacidad 0.18)</li>
+            <li><span class="icon">✕</span> Radio: MAGE_SPLASH_RADIUS (100)</li>
+            <li><span class="icon">✕</span> Estático, destruido con wait(0.8s)</li>
+            <li><span class="icon">✕</span> No se veía el terreno debajo</li>
+          </ul>
+        </div>
+        <div class="compare-side new">
+          <div class="compare-label new-label">✓ Ahora</div>
+          <ul>
+            <li><span class="icon">✓</span> <strong>3 capas</strong>: área + anillo interior + núcleo</li>
+            <li><span class="icon">✓</span> Radio visual: <strong>×1.4</strong> (140px)</li>
+            <li><span class="icon">✓</span> <strong>Semitransparente</strong> (0.08) → se ve el terreno</li>
+            <li><span class="icon">✓</span> Animación de <strong>expansión + desvanecimiento</strong> (0.45s)</li>
+            <li><span class="icon">✓</span> Daño real sin cambios (radio 100)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="description">
+        El área de efecto ahora es <strong>visualmente más grande (×1.4)</strong> pero el daño real sigue usando el radio original. Las 3 capas crean profundidad: el <strong>área exterior</strong> muestra el alcance, el <strong>anillo interior</strong> la zona de daño intenso, y el <strong>núcleo</strong> el punto de impacto.
+      </div>
+      <div class="impact-bar">
+        <span>Impacto Visual</span>
+        <div class="impact-track"><div class="impact-fill impact-med" data-width="80%"></div></div>
+        <span>Alto</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 5. UNIDADES ===== -->
+  <section class="section" id="sec-units">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(16,185,129,0.15)">⚔</div>
+      <div>
+        <div class="section-title">Apariencia de Unidades en Batalla</div>
+        <span class="section-tag tag-improved">Rediseñado</span>
+      </div>
+    </div>
+    <div class="compare-card">
+      <div class="compare-grid">
+        <div class="compare-side old">
+          <div class="compare-label old-label">✕ Antes</div>
+          <ul>
+            <li><span class="icon">✕</span> Guerrero: rect + círculo + rects simples</li>
+            <li><span class="icon">✕</span> Arquera: triángulo genérico como capucha</li>
+            <li><span class="icon">✕</span> Tanque: círculos sin outline como hombreras</li>
+            <li><span class="icon">✕</span> Mago: triángulo simple como sombrero</li>
+            <li><span class="icon">✕</span> Caballero: triángulo pequeño como cresta</li>
+          </ul>
+        </div>
+        <div class="compare-side new">
+          <div class="compare-label new-label">✓ Ahora</div>
+          <ul>
+            <li><span class="icon">✓</span> Guerrero: <strong>casco polygon + visor + escudo cometa + espada</strong></li>
+            <li><span class="icon">✓</span> Arquera: <strong>capucha polygon + arco curvo + flecha</strong></li>
+            <li><span class="icon">✓</span> Tanque: <strong>hombreras con outline + casco + visor + cinturón dorado</strong></li>
+            <li><span class="icon">✓</span> Mago: <strong>sombrero cónico + ala elíptica + orbe brillante</strong></li>
+            <li><span class="icon">✓</span> Caballero: <strong>cresta roja + escudo con cruz + armadura con borde</strong></li>
+          </ul>
+        </div>
+      </div>
+      <div class="description">
+        Las 5 unidades pasan de formas planas genéricas a <strong>diseños detallados con polygons, outlines y capas</strong>. Cada unidad tiene ahora 6 piezas con profundidad visual. Las animaciones de ataque se mantienen compatibles porque el orden de las piezas no cambia.
+      </div>
+      <div class="impact-bar">
+        <span>Impacto Visual</span>
+        <div class="impact-track"><div class="impact-fill impact-high" data-width="90%"></div></div>
+        <span>Alto</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 6. CARTAS ===== -->
+  <section class="section" id="sec-cards">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15)">🃏</div>
+      <div>
+        <div class="section-title">Arte de Cartas (UI)</div>
+        <span class="section-tag tag-improved">Rediseñado</span>
+      </div>
+    </div>
+    <div class="compare-card">
+      <div class="compare-grid">
+        <div class="compare-side old">
+          <div class="compare-label old-label">✕ Antes</div>
+          <ul>
+            <li><span class="icon">✕</span> Guerrero: círculo + rect (4 piezas)</li>
+            <li><span class="icon">✕</span> Arqueras: 2 círculos + líneas (6 piezas)</li>
+            <li><span class="icon">✕</span> Tanque: rects + círculo (4 piezas)</li>
+            <li><span class="icon">✕</span> Mago: polygon + círculo + rect (6 piezas)</li>
+            <li><span class="icon">✕</span> Caballero: rects + círculo (6 piezas)</li>
+          </ul>
+        </div>
+        <div class="compare-side new">
+          <div class="compare-label new-label">✓ Ahora</div>
+          <ul>
+            <li><span class="icon">✓</span> Guerrero: <strong>fondo + armadura + casco + visor + escudo + espada + brillo</strong> (10 piezas)</li>
+            <li><span class="icon">✓</span> Arqueras: <strong>2 figuras completas + arcos + carcaj central</strong> (17 piezas)</li>
+            <li><span class="icon">✓</span> Tanque: <strong>armadura + hombreras + casco + cinturón + brillo</strong> (13 piezas)</li>
+            <li><span class="icon">✓</span> Mago: <strong>túnica + barba + sombrero + estrella + bastón + orbe + partículas</strong> (15 piezas)</li>
+            <li><span class="icon">✓</span> Caballero: <strong>armadura + casco + cresta + escudo cruz + espada + brillo</strong> (14 piezas)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="description">
+        Las 5 cartas normales pasan de un total combinado de ~26 piezas a <strong>~69 piezas detalladas</strong>. Las 3 cartas de hechizos/edificios (Flechas, Congelación, Tesla) se mantienen con su diseño original.
+      </div>
+      <div class="impact-bar">
+        <span>Impacto Visual</span>
+        <div class="impact-track"><div class="impact-fill impact-high" data-width="92%"></div></div>
+        <span>Alto</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 7. TORRES ===== -->
+  <section class="section" id="sec-towers">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(6,182,212,0.15)">🏰</div>
+      <div>
+        <div class="section-title">Sombra de Torres</div>
+        <span class="section-tag tag-fixed">Corregido</span>
+      </div>
+    </div>
+    <div class="compare-card">
+      <div class="compare-grid">
+        <div class="compare-side old">
+          <div class="compare-label old-label">✕ Antes</div>
+          <ul>
+            <li><span class="icon">✕</span> Elipse: size×0.95, size×0.34</li>
+            <li><span class="icon">✕</span> Posición: centrada (0, 0)</li>
+            <li><span class="icon">✕</span> Color: rgb(20, 50, 30), opacidad 0.35</li>
+            <li><span class="icon">✕</span> En update: pos Y+4, escala s×0.65</li>
+            <li><span class="icon">✕</span> Se veía flotante y desproporcionada</li>
+          </ul>
+        </div>
+        <div class="compare-side new">
+          <div class="compare-label new-label">✓ Ahora</div>
+          <ul>
+            <li><span class="icon">✓</span> Elipse: <strong>size×1.05, size×0.28</strong> (más ancha, menos alta)</li>
+            <li><span class="icon">✓</span> Posición: <strong>desplazada abajo (0, size×0.38)</strong></li>
+            <li><span class="icon">✓</span> Color: <strong>rgb(10, 30, 20)</strong>, opacidad <strong>0.28</strong></li>
+            <li><span class="icon">✓</span> En update: pos <strong>Y+2</strong>, escala <strong>s×1.02 / s×0.55</strong></li>
+            <li><span class="icon">✓</span> Z-index correcto para profundidad</li>
+          </ul>
+        </div>
+      </div>
+      <div class="description">
+        La sombra ahora está <strong>pegada al suelo</strong>, es más ancha y achatada (perspectiva correcta), menos opaca y con un Z-index que respeta la profundidad de la arena.
+      </div>
+      <div class="impact-bar">
+        <span>Impacto Visual</span>
+        <div class="impact-track"><div class="impact-fill impact-low" data-width="45%"></div></div>
+        <span>Medio</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 8. RÍO ===== -->
+  <section class="section" id="sec-river">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(6,182,212,0.15)">🌊</div>
+      <div>
+        <div class="section-title">Túneles del Río</div>
+        <span class="section-tag tag-new">Nuevo</span>
+      </div>
+    </div>
+    <div class="compare-card">
+      <div class="compare-grid">
+        <div class="compare-side old">
+          <div class="compare-label old-label">✕ Antes</div>
+          <ul>
+            <li><span class="icon">✕</span> El río aparecía "de la nada" en ambos bordes</li>
+            <li><span class="icon">✕</span> Sin explicación visual de entrada/salida del agua</li>
+            <li><span class="icon">✕</span> Bordes del río cortados abruptamente</li>
+          </ul>
+        </div>
+        <div class="compare-side new">
+          <div class="compare-label new-label">✓ Ahora</div>
+          <ul>
+            <li><span class="icon">✓</span> <strong>Túnel izquierdo</strong>: boca oscura + interior profundo + bordes de piedra</li>
+            <li><span class="icon">✓</span> <strong>Túnel derecho</strong>: mismo diseño espejado</li>
+            <li><span class="icon">✓</span> <strong>Musgo/vegetación</strong> alrededor de cada túnel (3 círculos por lado)</li>
+            <li><span class="icon">✓</span> Todo usa <strong>projectPoint()</strong> → respeta la perspectiva</li>
+            <li><span class="icon">✓</span> Función nueva: <code>createRiverTunnels()</code></li>
+          </ul>
+        </div>
+      </div>
+      <div class="description">
+        Se añade la función completa <code>createRiverTunnels()</code> con <strong>2 túneles</strong> (izquierdo y derecho), cada uno con boca oscura, interior profundo, bordes de piedra con outline y vegetación decorativa. El agua ahora "nace" y "muere" de forma natural.
+      </div>
+      <div class="impact-bar">
+        <span>Impacto Visual</span>
+        <div class="impact-track"><div class="impact-fill impact-med" data-width="70%"></div></div>
+        <span>Alto</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 9. TOOLTIP ===== -->
+  <section class="section" id="sec-tooltip">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(139,92,246,0.15)">📋</div>
+      <div>
+        <div class="section-title">Panel de Información de Carta</div>
+        <span class="section-tag tag-improved">Rediseñado</span>
+      </div>
+    </div>
+    <div class="compare-card">
+      <div class="compare-grid">
+        <div class="compare-side old">
+          <div class="compare-label old-label">✕ Antes</div>
+          <ul>
+            <li><span class="icon">✕</span> Tamaño: 240×280</li>
+            <li><span class="icon">✕</span> Se <strong>reutiliza</strong> (hidden=true/false)</li>
+            <li><span class="icon">✕</span> Sin animación de entrada</li>
+            <li><span class="icon">✕</span> Fondo opaco rgb(30,30,40)</li>
+            <li><span class="icon">✕</span> Borde gris rgb(220,220,230)</li>
+            <li><span class="icon">✕</span> Texto escala 0.28</li>
+            <li><span class="icon">✕</span> hideCardStats solo oculta</li>
+          </ul>
+        </div>
+        <div class="compare-side new">
+          <div class="compare-label new-label">✓ Ahora</div>
+          <ul>
+            <li><span class="icon">✓</span> Tamaño: <strong>260×300</strong> (+8%)</li>
+            <li><span class="icon">✓</span> Se <strong>destruye y recrea</strong> cada vez</li>
+            <li><span class="icon">✓</span> <strong>Animación de entrada</strong> (fade + scale, 0.18s)</li>
+            <li><span class="icon">✓</span> Fondo <strong>semitransparente</strong> rgb(20,22,35) op. 0.92</li>
+            <li><span class="icon">✓</span> Borde <strong>azul brillante</strong> rgb(100,140,220)</li>
+            <li><span class="icon">✓</span> <strong>Borde interior + línea separadora + título dorado</strong></li>
+            <li><span class="icon">✓</span> Texto escala <strong>0.30</strong>, título <strong>0.52</strong></li>
+            <li><span class="icon">✓</span> hideCardStats <strong>destruye todo</strong> + null</li>
+          </ul>
+        </div>
+      </div>
+      <div class="description">
+        El tooltip se reconstruye completamente. Nuevas variables globales: <code>cardStatsInnerBorder</code>, <code>cardStatsSeparator</code>, <code>cardStatsAnimController</code>. La animación de entrada usa un controlador que se autodestruye al terminar.
+      </div>
+      <div class="impact-bar">
+        <span>Impacto UX</span>
+        <div class="impact-track"><div class="impact-fill impact-med" data-width="78%"></div></div>
+        <span>Alto</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 10. HOVER ===== -->
+  <section class="section" id="sec-hover">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15)">🖱</div>
+      <div>
+        <div class="section-title">Comportamiento del Tooltip (Hover)</div>
+        <span class="section-tag tag-fixed">Corregido</span>
+      </div>
+    </div>
+    <div class="compare-card">
+      <div class="compare-grid">
+        <div class="compare-side old">
+          <div class="compare-label old-label">✕ Antes</div>
+          <ul>
+            <li><span class="icon">✕</span> Mover ratón &gt;2px → <strong>tooltip desaparece</strong></li>
+            <li><span class="icon">✕</span> Salir de la carta → <strong>tooltip desaparece</strong></li>
+            <li><span class="icon">✕</span> Cambiar de carta → tooltip se oculta</li>
+            <li><span class="icon">✕</span> Experiencia frustrante</li>
+          </ul>
+        </div>
+        <div class="compare-side new">
+          <div class="compare-label new-label">✓ Ahora</div>
+          <ul>
+            <li><span class="icon">✓</span> Mover ratón → <strong>tooltip se mantiene</strong></li>
+            <li><span class="icon">✓</span> Salir de la carta → <strong>tooltip se mantiene</strong></li>
+            <li><span class="icon">✓</span> Solo se cierra al: <strong>clicar carta</strong> o <strong>pulsar X</strong></li>
+            <li><span class="icon">✓</span> Experiencia fluida y predecible</li>
+          </ul>
+        </div>
+      </div>
+      <div class="description">
+        Se elimina la detección de movimiento (<code>Math.hypot > 2</code>) y el cierre al salir de la carta. El tooltip ahora persiste hasta que el usuario decida cerrarlo explícitamente.
+      </div>
+      <div class="impact-bar">
+        <span>Impacto UX</span>
+        <div class="impact-track"><div class="impact-fill impact-med" data-width="72%"></div></div>
+        <span>Alto</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 11. PANTALLA FINAL ===== -->
+  <section class="section" id="sec-end">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(16,185,129,0.15)">🏆</div>
+      <div>
+        <div class="section-title">Pantalla Final</div>
+        <span class="section-tag tag-improved">Mejorado</span>
+      </div>
+    </div>
+    <div class="compare-card">
+      <div class="compare-grid">
+        <div class="compare-side old">
+          <div class="compare-label old-label">✕ Antes</div>
+          <ul>
+            <li><span class="icon">✕</span> Solo botón "VOLVER A JUGAR"</li>
+            <li><span class="icon">✕</span> Sin forma de volver al menú principal</li>
+            <li><span class="icon">✕</span> Juego se quedaba "pillado" tras terminar</li>
+            <li><span class="icon">✕</span> Título en Y=280, subtítulo Y=340, botón Y=430</li>
+          </ul>
+        </div>
+        <div class="compare-side new">
+          <div class="compare-label new-label">✓ Ahora</div>
+          <ul>
+            <li><span class="icon">✓</span> Botón "VOLVER A JUGAR" → <code>go("game")</code></li>
+            <li><span class="icon">✓</span> <strong>Botón "MENÚ PRINCIPAL"</strong> → <code>go("welcome")</code></li>
+            <li><span class="icon">✓</span> Siempre puedes salir al menú</li>
+            <li><span class="icon">✓</span> Título Y=240, subtítulo Y=300, botones Y=380/450</li>
+          </ul>
+        </div>
+      </div>
+      <div class="description">
+        Se añade el botón <strong>"MENÚ PRINCIPAL"</strong> que permite volver a la pantalla de inicio. El overlay se destruye correctamente antes de navegar. Posiciones ajustadas para acomodar ambos botones.
+      </div>
+      <div class="impact-bar">
+        <span>Impacto UX</span>
+        <div class="impact-track"><div class="impact-fill impact-med" data-width="68%"></div></div>
+        <span>Alto</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 12. BRILLO ===== -->
+  <section class="section" id="sec-shine">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15)">✨</div>
+      <div>
+        <div class="section-title">Brillo de Cartas (Shine)</div>
+        <span class="section-tag tag-improved">Ajustado</span>
+      </div>
+    </div>
+    <div class="compare-card">
+      <div class="compare-grid">
+        <div class="compare-side old">
+          <div class="compare-label old-label">✕ Antes</div>
+          <ul>
+            <li><span class="icon">✕</span> Ciclo: <strong>3.2 segundos</strong></li>
+            <li><span class="icon">✕</span> Brillo muy frecuente, distraía</li>
+          </ul>
+        </div>
+        <div class="compare-side new">
+          <div class="compare-label new-label">✓ Ahora</div>
+          <ul>
+            <li><span class="icon">✓</span> Ciclo: <strong>4 segundos</strong></li>
+            <li><span class="icon">✓</span> Brillo más espaciado, más elegante</li>
+          </ul>
+        </div>
+      </div>
+      <div class="impact-bar">
+        <span>Impacto Visual</span>
+        <div class="impact-track"><div class="impact-fill impact-low" data-width="25%"></div></div>
+        <span>Bajo</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 13. CLICK ===== -->
+  <section class="section" id="sec-click">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(59,130,246,0.15)">👆</div>
+      <div>
+        <div class="section-title">Click en Carta</div>
+        <span class="section-tag tag-fixed">Corregido</span>
+      </div>
+    </div>
+    <div class="compare-card">
+      <div class="compare-grid">
+        <div class="compare-side old">
+          <div class="compare-label old-label">✕ Antes</div>
+          <ul>
+            <li><span class="icon">✕</span> Al seleccionar carta, el tooltip podía quedar visible</li>
+            <li><span class="icon">✕</span> Formato de código expandido</li>
+          </ul>
+        </div>
+        <div class="compare-side new">
+          <div class="compare-label new-label">✓ Ahora</div>
+          <ul>
+            <li><span class="icon">✓</span> <code>hideCardStats()</code> se llama <strong>antes</strong> de seleccionar</li>
+            <li><span class="icon">✓</span> Tooltip siempre se cierra al seleccionar carta</li>
+            <li><span class="icon">✓</span> Código compactado</li>
+          </ul>
+        </div>
+      </div>
+      <div class="impact-bar">
+        <span>Impacto UX</span>
+        <div class="impact-track"><div class="impact-fill impact-low" data-width="35%"></div></div>
+        <span>Medio</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 14. RESUMEN ===== -->
+  <section class="section" id="sec-resumen">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(139,92,246,0.15)">📊</div>
+      <div>
+        <div class="section-title">Resumen Completo de Cambios</div>
+      </div>
+    </div>
+    <div class="compare-card">
+      <div style="padding: 24px;">
+        <div class="timeline">
+          <div class="timeline-item">
+            <h4>⏱ Temporizador animado con pulso y colores dinámicos</h4>
+            <p>Fondo oscuro, rebote cada segundo, rojo en últimos 10s, dorado en doble elixir</p>
+          </div>
+          <div class="timeline-item">
+            <h4>🖥 Texto "EJÉRCITO ENEMIGO" eliminado</h4>
+            <p>Se superponía con el timer, sin función informativa real</p>
+          </div>
+          <div class="timeline-item">
+            <h4>🧠 IA de unidades: protección de torre</h4>
+            <p>Las unidades cuerpo a cuerpo no abandonan torres. Mago siempre reevalúa por splash</p>
+          </div>
+          <div class="timeline-item">
+            <h4>💥 Explosión del mago: 3 capas + área ×1.4</h4>
+            <p>Semitransparente, animación de expansión, daño real sin cambios</p>
+          </div>
+          <div class="timeline-item">
+            <h4>⚔ 5 unidades rediseñadas con polygons y outlines</h4>
+            <p>Guerrero, Arqueras, Tanque, Mago y Caballero con arte detallado</p>
+          </div>
+          <div class="timeline-item">
+            <h4>🃏 5 cartas de la UI rediseñadas (~69 piezas)</h4>
+            <p>De ~26 piezas simples a ~69 piezas con capas, outlines y profundidad</p>
+          </div>
+          <div class="timeline-item">
+            <h4>🏰 Sombra de torres corregida</h4>
+            <p>Más ancha, achatada, pegada al suelo, opacidad reducida</p>
+          </div>
+          <div class="timeline-item">
+            <h4>🌊 Túneles del río (función nueva)</h4>
+            <p>Bocas oscuras, bordes de piedra, musgo. El agua ya no aparece de la nada</p>
+          </div>
+          <div class="timeline-item">
+            <h4>📋 Tooltip rediseñado con animación</h4>
+            <p>260×300, semitransparente, borde interior, línea separadora, título dorado</p>
+          </div>
+          <div class="timeline-item">
+            <h4>🖱 Tooltip persiste al mover ratón</h4>
+            <p>Solo se cierra al clicar carta o pulsar X</p>
+          </div>
+          <div class="timeline-item">
+            <h4>🏆 Pantalla final con botón "MENÚ PRINCIPAL"</h4>
+            <p>Ya no te quedas pillado al terminar la partida</p>
+          </div>
+          <div class="timeline-item">
+            <h4>✨ Brillo de cartas: ciclo 3.2s → 4s</h4>
+            <p>Menos frecuente, más elegante</p>
+          </div>
+          <div class="timeline-item">
+            <h4>👆 hideCardStats() al seleccionar carta</h4>
+            <p>El tooltip siempre se cierra correctamente</p>
+          </div>
+          <div class="timeline-item">
+            <h4>📦 Variables globales nuevas</h4>
+            <p>matchTimerBg, cardStatsInnerBorder, cardStatsSeparator, cardStatsAnimController</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ==================== FOOTER ==================== -->
+<div class="footer">
+  <div class="logo">CLASH BATTLE</div>
+  <p>Changelog interactivo · Versión antigua → Versión nueva</p>
+  <p style="margin-top:8px; opacity:0.5;">Hecho con ❤ para la comunidad</p>
+</div>
+
+<script>
+// ===== PARTÍCULAS =====
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+for (let i = 0; i < 60; i++) {
+  particles.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    vx: (Math.random() - 0.5) * 0.3,
+    vy: (Math.random() - 0.5) * 0.3,
+    size: Math.random() * 2 + 0.5,
+    opacity: Math.random() * 0.3 + 0.05
+  });
+}
+
+function animateParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0) p.x = canvas.width;
+    if (p.x > canvas.width) p.x = 0;
+    if (p.y < 0) p.y = canvas.height;
+    if (p.y > canvas.height) p.y = 0;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(139, 92, 246, ${p.opacity})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// ===== SCROLL REVEAL =====
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      const fills = entry.target.querySelectorAll('.impact-fill');
+      fills.forEach(f => { f.style.width = f.dataset.width; });
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.section').forEach(s => observer.observe(s));
+
+// ===== COUNTERS =====
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const el = entry.target;
+      const target = parseInt(el.dataset.target);
+      let current = 0;
+      const step = target / 40;
+      const timer = setInterval(() => {
+        current += step;
+        if (current >= target) { current = target; clearInterval(timer); }
+        el.textContent = Math.round(current);
+      }, 40);
+      counterObserver.unobserve(el);
+    }
+  });
+}, { threshold: 0.5 });
+
+document.querySelectorAll('.counter').forEach(c => counterObserver.observe(c));
+
+// ===== NAV =====
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    item.classList.add('active');
+    const target = document.getElementById(item.dataset.target);
+    if (target) {
+      const navH = document.querySelector('.nav-bar').offsetHeight;
+      const top = target.getBoundingClientRect().top + window.scrollY - navH - 10;
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
+  });
+});
+
+// ===== ACTIVE NAV ON SCROLL =====
+const sections = document.querySelectorAll('.section');
+const navItems = document.querySelectorAll('.nav-item');
+
+window.addEventListener('scroll', () => {
+  const navH = document.querySelector('.nav-bar').offsetHeight;
+  let current = '';
+  sections.forEach(sec => {
+    if (window.scrollY >= sec.offsetTop - navH - 100) {
+      current = sec.id;
+    }
+  });
+  navItems.forEach(item => {
+    item.classList.toggle('active', item.dataset.target === current);
+  });
+});
+</script>
+
+</body>
+</html>
